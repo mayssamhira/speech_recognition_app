@@ -1,11 +1,15 @@
 import streamlit as st
 import speech_recognition as sr
-from googletrans import Translator
+from deep_translator import GoogleTranslator
 
-# Streamlit app configuration
+# --------------------------------------------------
+# Page config
+# --------------------------------------------------
 st.set_page_config(page_title="Speech Recognition App", layout="wide", page_icon="🎤")
 
-# Sidebar for settings
+# --------------------------------------------------
+# Sidebar
+# --------------------------------------------------
 with st.sidebar:
     st.header("🌐 Language Settings")
     language = st.selectbox("Choose Input Language", ["en-US", "fr-FR", "ar-TN", "es-ES", "de-DE", "ar-SA"])
@@ -27,31 +31,59 @@ with st.sidebar:
         - Arabic (ar)
         """)
 
-# Define speech recognition function
-def recognize_speech(language):
-    r = sr.Recognizer()
-    with sr.Microphone() as source:
-        st.info("🎙️ Listening... Please speak into the microphone.")
-        audio = r.listen(source)
-        try:
-            text = r.recognize_google(audio, language=language)
-            return text
-        except sr.UnknownValueError:
-            return "❌ Sorry, I could not understand the audio."
-        except sr.RequestError:
-            return "❌ Sorry, there was an error with the speech recognition service."
+# --------------------------------------------------
+# Init
+# --------------------------------------------------
+recognizer = sr.Recognizer()
+translator = GoogleTranslator()
 
-# Main app
+if "recognized_text" not in st.session_state:
+    st.session_state.recognized_text = ""
+
+if "result" not in st.session_state:
+    st.session_state.result = ""
+
+# --------------------------------------------------
+# Main UI
+# --------------------------------------------------
 st.title("🎤 Speech Recognition App")
 st.markdown("### Convert your speech to text effortlessly!")
 
-# Initialize session state for recognized text
-if 'recognized_text' not in st.session_state:
-    st.session_state.recognized_text = ""
+uploaded_audio = st.file_uploader(
+    "📤 Upload an audio file (.wav)",
+    type=["wav"]
+)
 
-# Initialize session state for result
-if "result" not in st.session_state:
-    st.session_state.result = ""
+# --------------------------------------------------
+# Speech recognition from file
+# --------------------------------------------------
+if uploaded_audio is not None:
+    with st.spinner("🔄 Processing audio..."):
+        try:
+            with sr.AudioFile(uploaded_audio) as source:
+                audio = recognizer.record(source)
+                # Detect language automatically
+                text = recognizer.recognize_google(audio)
+            
+            st.success("✅ Audio processed successfully!")
+            st.session_state.recognized_text = text
+            st.session_state.result = text
+
+        except sr.UnknownValueError:
+            st.session_state.result = "⚠️ Sorry, I did not get that."
+        except sr.RequestError:
+            st.session_state.result = "❌ Speech Recognition service error."
+
+# --------------------------------------------------
+# Display result
+# --------------------------------------------------
+st.markdown("### 📝 Recognized Text")
+st.text_area(
+    "",
+    value=st.session_state.recognized_text,
+    height=150,
+    disabled=True
+)
 
 # -------------------------------------------
 # Function to save text into .txt
@@ -59,30 +91,8 @@ if "result" not in st.session_state:
 def convert_to_txt(text):
     return text.encode("utf-8")
 
-# Initialize translator
-translator = Translator()
-
-col1, col2 = st.columns(2)
-
-with col1:
-    if st.button("🎙️ Start Recording", use_container_width=True):
-        with st.spinner("🔄 Recording..."):
-            recognized_text = recognize_speech(language)
-        st.success("✅ Recording complete!")
-        st.session_state.recognized_text = recognized_text
-        st.session_state.result = recognized_text
-
-with col2:
-    if st.button("🗑️ Clear Text", use_container_width=True):
-        st.session_state.recognized_text = ""
-        st.success("🧹 Text cleared!")
-
-# Display recognized text
-st.markdown("### 📝 Recognized Text:")
-st.text_area("", value=st.session_state.recognized_text, height=150, disabled=True)
-
 # Show save button only if text is valid
-if st.session_state.result not in ["❌ Sorry, I could not understand the audio.", "❌ Sorry, there was an error with the speech recognition service."]:
+if st.session_state.result != "⚠️ Sorry, I did not get that.":
     txt_data = convert_to_txt(st.session_state.result)
     st.download_button(
         label="💾Save as .txt",
@@ -91,9 +101,20 @@ if st.session_state.result not in ["❌ Sorry, I could not understand the audio.
         mime="text/plain"
     )
 
-    if st.button("🔁 Translate Text"):
-        if st.session_state.result.strip():
-            translated = translator.translate(st.session_state.result, dest=dest_lang).text
-            st.text_area("Translation Output", translated, height=150)
-        else:
-            st.warning("No text to translate yet!")
+# --------------------------------------------------
+# Translation
+# --------------------------------------------------
+if st.button("🔁 Translate Text"):
+    if st.session_state.result.strip():
+        translated = GoogleTranslator(source='auto', target=dest_lang).translate(st.session_state.result)
+        st.text_area("Translation Output", translated, height=150)
+    else:
+        st.warning("No text to translate yet!")
+
+# --------------------------------------------------
+# Clear
+# --------------------------------------------------
+if st.button("🗑️ Clear Text"):
+    st.session_state.recognized_text = ""
+    st.session_state.result = ""
+    st.success("🧹 Cleared!")

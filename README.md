@@ -1,50 +1,106 @@
-# Speech Recognition App
+🎤 Speech Recognition & Translation App
 
-A simple web application built with Streamlit that uses speech recognition to transcribe spoken words into text via your microphone.
+A Streamlit web application that converts uploaded .wav audio files into text and automatically translates them into multiple languages using Google Speech Recognition and NLP tools.
 
-## Features
+✅ Cloud compatible
+✅ No microphone required
+✅ Clean UX & deployable
 
-- Real-time speech recognition using Google's speech recognition service
-- User-friendly interface with a single button to start recording
-- Error handling for unrecognized audio or service issues
-- Displays transcribed text immediately after recording
+🚀 Features
 
-## Requirements
+Upload and preview .wav audio files
 
-- Python 3.7+
-- Microphone access
-- Internet connection (for Google's speech recognition service)
+Speech-to-text conversion using Google Speech Recognition
 
-## Installation
+Automatic language detection
 
-1. Clone or download this repository.
-2. Install the required dependencies:
+Automatic translation into multiple languages
 
-   ```
-   pip install -r requirements.txt
-   ```
+Download recognized text as a .txt file
 
-## Usage
+User-friendly Streamlit interface
 
-1. Run the application:
+Compatible with Streamlit Cloud (no system-level dependencies)
 
-   ```
-   streamlit run speech.py
-   ```
+🛠️ Tech Stack
 
-2. Open the provided local URL in your browser (usually http://localhost:8501).
-3. Click the "Start Recording" button.
-4. Speak clearly into your microphone.
-5. The transcribed text will appear on the screen.
+Python
 
-## Dependencies
+Streamlit
 
-- streamlit: For the web interface
-- speech_recognition: For speech-to-text functionality
-- pyaudio: For microphone access (may require additional system setup on some platforms)
+SpeechRecognition
 
-## Notes
+Googletrans (Google Translate API)
 
-- Ensure your microphone is properly configured and accessible.
-- The app uses Google's free speech recognition service, which may have usage limits.
-- For offline speech recognition, consider using other libraries like Vosk or CMU Sphinx.
+✅ Requirements
+
+Python 3.8+
+
+Internet connection (used for speech recognition & translation)
+
+.wav audio file for input
+
+⚠️ Microphone and PyAudio are not required
+
+📦 Installation
+
+Clone this repository:
+
+git clone <repository-url>
+cd speech-recognition-app
+
+
+Install dependencies:
+
+pip install -r requirements.txt
+
+▶️ Usage
+
+Run the application:
+
+streamlit run app.py
+
+
+Open the local URL displayed in the terminal
+(usually http://localhost:8501)
+
+Upload a .wav audio file
+
+The app will automatically:
+
+Convert speech to text
+
+Detect the spoken language
+
+Translate the text to the selected language
+
+Download the recognized text as a .txt file if needed
+
+📁 Input Format
+
+Supported audio format: .wav
+
+Clear audio and minimal background noise recommended for best results
+
+🧠 Notes
+
+The app uses Google’s online speech recognition service.
+
+Accuracy depends on audio quality and pronunciation.
+
+This architecture avoids microphone usage to ensure cloud deployment compatibility.
+
+📌 Future Improvements
+
+Support additional audio formats (.mp3, .ogg)
+
+Add confidence scores for speech recognition
+
+Enable real-time audio recording using browser APIs
+
+Improve multilingual UX
+
+👤 Author
+
+Developed as part of a data & AI portfolio project to demonstrate skills in:
+Python, NLP, Streamlit, and cloud-ready application design.
